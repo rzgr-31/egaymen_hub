@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Rainbow temalı, cam tasarım etkileşimli video oynatma platformu.">
+    <title>Rainbow Play | Dinamik Video Deneyimi</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            touch-action: manipulation;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            color: #fff;
+            overflow: hidden !important;
+            position: fixed;
+            overscroll-behavior: none;
+            touch-action: none !important;
+            /* Tüm kaydırmaları kesin durdur */
+        }
+
+        :root {
+            --glass-bg: rgba(25, 25, 25, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        @keyframes rotatePink {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Üst Bilgi Barı */
+        .top-bar {
+            width: 100%;
+            padding: 15px 30px;
+            background: rgba(5, 5, 5, 0.7);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 20;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            flex-shrink: 0;
+        }
+
+        .top-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .top-left {
+            margin-right: auto;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+        }
+
+        .hub-box {
+            background: rgba(255, 102, 0, 0.4);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 150, 50, 0.5);
+            border-top: 1px solid rgba(255, 180, 80, 0.7);
+            border-left: 1px solid rgba(255, 180, 80, 0.7);
+            box-shadow: 0 4px 15px rgba(255, 102, 0, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.2);
+            padding: 2px 6px;
+            margin-left: 6px;
+            display: inline-block;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .top-right {
+            margin-left: auto;
+            color: #ffe600;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            animation: pulseYellow 1.5s infinite alternate;
+        }
+
+        @keyframes pulseYellow {
+            0% {
+                text-shadow: 0 0 5px rgba(255, 230, 0, 0.3), 0 0 10px rgba(255, 230, 0, 0.1);
+            }
+
+            100% {
+                text-shadow: 0 0 10px rgba(255, 230, 0, 0.8), 0 0 20px rgba(255, 230, 0, 0.5), 0 0 30px rgba(255, 230, 0, 0.3);
+            }
+        }
+
+        /* Ana Düzen (Sidebar + İçerik) */
+        .app-layout {
+            display: flex;
+            flex-direction: row-reverse;
+            width: 100%;
+            flex: 1;
+            height: 100%;
+            padding: 15px;
+            gap: 15px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* Sol Menü (Sidebar) */
+        .sidebar {
+            width: 160px;
+            background: rgba(5, 5, 5, 0.65);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-top: 1px solid rgba(255, 255, 255, 0.4);
+            border-left: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 15px 15px 50px rgba(0, 0, 0, 0.8), inset 0 0 30px rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+            gap: 1.5rem;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 60%);
+            animation: rotateLight 15s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes rotateLight {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .side-btn {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            border-left: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            text-align: center;
+            line-height: 1.4;
+            padding: 15px 10px;
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 8px 15px 0 rgba(0, 0, 0, 0.2), inset 0 0 10px rgba(255, 255, 255, 0.02);
+            overflow: hidden;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .side-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: skewX(-20deg);
+            transition: 0.5s;
+        }
+
+        .side-btn:hover::before {
+            left: 200%;
+        }
+
+        .side-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px) scale(1.03);
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.9);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 25px rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.8),
+                inset -2px -2px 4px rgba(0, 0, 0, 0.3),
+                inset 2px 2px 4px rgba(255, 255, 255, 0.8);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+            touch-action: none !important;
+        }
+
+        /* Yeni Arkaplan Katmanı (Daha Dinamik) */
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: linear-gradient(45deg, #10002b, #3a0ca3);
+            background-size: 300% 300%;
+            animation: rainbowFlow 8s ease infinite, colorShift 10s linear infinite;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.55;
+            animation: float 20s infinite alternate ease-in-out;
+            mix-blend-mode: normal;
+        }
+
+        .orb-1 {
+            width: 55vw;
+            height: 55vw;
+            background: #ff006e;
+            top: -10%;
+            left: -10%;
+        }
+
+        .orb-2 {
+            width: 50vw;
+            height: 50vw;
+            background: #00b4d8;
+            bottom: -10%;
+            right: -10%;
+            animation-delay: -5s;
+            animation-duration: 25s;
+        }
+
+        .orb-3 {
+            width: 45vw;
+            height: 45vw;
+            background: #fb5607;
+            top: 30%;
+            left: 50%;
+            animation-delay: -10s;
+            animation-duration: 22s;
+        }
+
+        .orb-4 {
+            width: 60vw;
+            height: 60vw;
+            background: #ffbe0b;
+            top: 10%;
+            left: 30%;
+            animation-delay: -15s;
+            animation-duration: 28s;
+        }
+
+        @keyframes rainbowFlow {
+            0% {
+                background-position: 0% 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+
+            100% {
+                background-position: 0% 50%
+            }
+        }
+
+        @keyframes colorShift {
+            0% {
+                filter: hue-rotate(0deg);
+            }
+
+            100% {
+                filter: hue-rotate(360deg);
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1) rotate(0deg);
+            }
+
+            33% {
+                transform: translate(15vw, 15vh) scale(1.1) rotate(120deg);
+            }
+
+            66% {
+                transform: translate(-15vw, 20vh) scale(0.9) rotate(240deg);
+            }
+
+            100% {
+                transform: translate(10vw, -10vh) scale(1.2) rotate(360deg);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 100vw !important;
+            height: 100%;
+            padding: 1rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 25px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            overscroll-behavior: none !important;
+            touch-action: pan-y !important;
+            box-sizing: border-box;
+        }
+
+        .container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .container::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 102, 0, 0.5);
+            border-radius: 10px;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #ffffff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 5px 15px rgba(255, 255, 255, 0.3);
+            margin-bottom: 0.2rem;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            flex: 1 1 auto;
+            /* Dar alanlarda esnemeyi aktif eder */
+            min-height: 0;
+            /* Küçülmesine olanak tanır */
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            background: #000;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-wrapper:hover {
+            transform: scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 20px;
+        }
+
+        /* Oynatma Butonu Tasarımı */
+        .custom-play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90px;
+            height: 90px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .custom-play-btn:hover {
+            transform: translate(-50%, -50%) scale(1.15);
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.6);
+        }
+
+        .custom-play-btn svg {
+            width: 40px;
+            height: 40px;
+            fill: white;
+            margin-left: 6px;
+            /* İkonu ortalamak için */
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
+        }
+
+        /* Çalma Listesi (Playlist) Alanı */
+        .playlist-header {
+            flex-shrink: 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: -0.5rem;
+            padding-left: 0.5rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .playlist {
+            flex-shrink: 0;
+            height: 110px;
+            /* Sabit minimal yükseklik */
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.5rem;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+            scroll-behavior: smooth;
+        }
+
+        .playlist::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .playlist::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .playlist::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+        }
+
+        .thumbnail {
+            flex: 0 0 160px;
+            height: 90px;
+            border-radius: 10px;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .thumbnail.active {
+            border-color: #fff;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+            transform: scale(1.05);
+            z-index: 2;
+        }
+
+        .thumbnail:hover:not(.active) {
+            transform: scale(1.05) translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.5);
+            z-index: 2;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .thumbnail:hover img {
+            transform: scale(1.1);
+        }
+
+        .thumbnail .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .thumbnail:hover .overlay {
+            opacity: 1;
+        }
+
+        .overlay-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .play-icon {
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding-left: 3px;
+        }
+
+        /* Dark Mode Ayarları */
+        body.dark-mode .bg-layer {
+            background: linear-gradient(45deg, #050505, #111111);
+        }
+
+        body.dark-mode .orb {
+            opacity: 0.15;
+            mix-blend-mode: normal;
+        }
+
+        body.dark-mode .container,
+        body.dark-mode .sidebar {
+            background: rgba(5, 5, 5, 0.4);
+            border-color: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), inset 0 0 20px rgba(255, 255, 255, 0.02);
+        }
+
+        body.dark-mode .side-btn {
+            background: rgba(10, 10, 10, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ccc;
+        }
+
+        body.dark-mode .side-btn:hover {
+            color: #fff;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(255, 255, 255, 0.05);
+        }
+
+        body.dark-mode .dot {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: none;
+        }
+
+        /* Mobil Cihazlara Özel Kusursuz Optimizasyon */
+        @media (max-width: 900px) {
+            .top-bar {
+                padding: 10px 15px;
+                justify-content: space-between;
+            }
+
+            .top-center {
+                position: static;
+                transform: none;
+                font-size: 0.75rem;
+                margin: 0 10px;
+                text-align: center;
+            }
+
+            .top-left {
+                font-size: 0.8rem;
+                margin-right: 0;
+            }
+
+            .top-right {
+                font-size: 0.7rem;
+                margin-left: 0;
+            }
+
+            .app-layout {
+                flex-direction: row-reverse;
+                padding: 10px;
+                gap: 10px;
+            }
+
+            .sidebar {
+                width: 90px;
+                padding: 10px 5px;
+                gap: 10px;
+                border-radius: 15px;
+            }
+
+            .side-btn {
+                font-size: 0.65rem;
+                padding: 12px 5px;
+                border-radius: 10px;
+            }
+
+            .sidebar br {
+                display: block;
+            }
+
+            .sidebar .dot {
+                width: 5px;
+                height: 5px;
+            }
+
+            .container {
+                padding: 1rem;
+                width: 100%;
+            }
+
+            .video-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            h1 {
+                font-size: 1.4rem;
+                letter-spacing: 0px;
+            }
+
+            .subtitle {
+                font-size: 0.75rem;
+            }
+
+            .video-wrapper {
+                flex: 0 0 45%;
+                /* Mobil ekranda videoya sabit makul alan ayır */
+                min-height: 120px;
+                border-radius: 10px;
+            }
+
+            .custom-play-btn {
+                width: 45px;
+                height: 45px;
+            }
+
+            .custom-play-btn svg {
+                width: 18px;
+                height: 18px;
+                margin-left: 3px;
+            }
+
+            .playlist {
+                flex-direction: column;
+                overflow-x: hidden;
+                overflow-y: auto;
+                /* Mobilde playlist alt listesinde aşağı kaydırma sağlandı */
+                flex: 1 1 auto;
+                height: auto;
+                padding: 0 0.5rem;
+                gap: 0.8rem;
+            }
+
+            .thumbnail {
+                flex: 0 0 auto;
+                height: 85px;
+                width: 100%;
+                aspect-ratio: auto;
+            }
+
+            .playlist-header {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .app-layout {
+                padding: 5px;
+                gap: 5px;
+            }
+
+            .sidebar {
+                width: 75px;
+                padding: 10px 3px;
+                gap: 8px;
+            }
+
+            .side-btn {
+                font-size: 0.55rem;
+                padding: 8px 2px;
+            }
+
+            .container {
+                padding: 0.6rem;
+                width: 100%;
+                gap: 0.6rem;
+            }
+
+            .video-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 5px;
+            }
+
+            h1 {
+                font-size: 1.1rem;
+            }
+
+            .subtitle {
+                font-size: 0.65rem;
+            }
+
+            .video-wrapper {
+                flex: 0 0 40%;
+            }
+
+            .top-bar {
+                padding: 8px 10px;
+            }
+
+            .top-center {
+                font-size: 0.6rem;
+                margin: 0 5px;
+            }
+
+            .top-left {
+                font-size: 0.65rem;
+            }
+
+            .top-right {
+                font-size: 0.55rem;
+            }
+        }
+
+        /* Admin Modal CSS */
+        .admin-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .admin-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .admin-box {
+            background: rgba(10, 10, 10, 0.75);
+            border: 1px solid rgba(255, 80, 0, 0.4);
+            border-top: 1px solid rgba(255, 120, 0, 0.7);
+            border-left: 1px solid rgba(255, 120, 0, 0.7);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            width: 90%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(255, 80, 0, 0.2), inset 0 0 20px rgba(255, 255, 255, 0.05);
+            transform: translateY(30px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+        }
+
+        .admin-modal.active .admin-box {
+            transform: translateY(0) scale(1);
+        }
+
+        .admin-box h2 {
+            font-size: 1.4rem;
+            color: #fff;
+            letter-spacing: 3px;
+            margin-bottom: 1.5rem;
+            font-weight: 900;
+            text-shadow: 0 0 15px rgba(255, 80, 0, 0.5);
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: rgba(255, 100, 0, 0.8);
+            box-shadow: 0 0 15px rgba(255, 100, 0, 0.3);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(45deg, #ff4500, #ff8c00);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 0.5rem;
+            box-shadow: 0 5px 15px rgba(255, 69, 0, 0.4);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 69, 0, 0.6);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        .error-msg {
+            margin-top: 8px;
+            margin-bottom: 8px;
+            color: #ff4500;
+            font-size: 0.9rem;
+            font-weight: 600;
+            height: 18px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .error-msg.show {
+            opacity: 1;
+        }
+
+        @keyframes flashRed {
+            0% {
+                color: rgba(255, 255, 255, 0.8);
+                text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            }
+
+            50% {
+                color: #ff1a1a;
+                text-shadow: 0 0 15px #ff0000, 0 0 25px #ff0000;
+            }
+
+            100% {
+                color: rgba(255, 255, 255, 0.8);
+                text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        .admin-active-text {
+            animation: flashRed 1.5s infinite;
+            font-weight: 900 !important;
+        }
+
+        @keyframes flashError {
+
+            0%,
+            50%,
+            100% {
+                background: rgba(255, 102, 0, 0.1);
+                border-color: rgba(255, 102, 0, 0.3);
+            }
+
+            25%,
+            75% {
+                background: rgba(255, 0, 0, 0.5);
+                border-color: #ff0000;
+                box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+            }
+        }
+
+        .flash-red {
+            animation: flashError 0.4s ease-in-out 2 !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-layer" id="bgLayer">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+
+    <div class="top-bar">
+        <div class="top-left" onclick="handleLogoTap()" style="cursor: pointer;">EGAYMEN <span
+                class="hub-box">HUB</span></div>
+        <div class="top-center" id="adminTrigger" style="cursor: pointer; user-select: none;" title="Gizli Protokol"
+            onclick="handleLogoTap()">
+            Proviced by.ATA</div>
+        <div class="top-right">V/0.1</div>
+    </div>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <button class="side-btn admin-only"
+                style="display: none; background: rgba(255, 102, 0, 0.2); border-color: rgba(255,102,0,0.5); text-shadow: 0 0 10px rgba(255,102,0,0.8);"
+                onclick="openAddVideoModal()">VİDEO EKLE</button>
+            <div class="dot admin-only" style="display: none;"></div>
+            <button class="side-btn" onclick="setTab('newest')">EN YENİLER</button>
+            <div class="dot"></div>
+            <button class="side-btn" onclick="setTab('best')">HAFTANIN <br> EN İYİLERİ</button>
+            <div class="dot"></div>
+            <button class="side-btn" onclick="setTab('all')">VİDEOLAR</button>
+            <div class="dot"></div>
+            <button class="side-btn" id="darkModeBtn" onclick="toggleDarkMode()">KOYU MOD</button>
+            <div class="dot admin-only" style="display: none;"></div>
+            <button class="side-btn admin-only"
+                style="display: none; background: rgba(255, 30, 0, 0.15); border-color: rgba(255, 30, 0, 0.5); color: #ff4d4d; font-weight: 900; text-shadow: 0 0 10px rgba(255,30,0,0.8);"
+                onclick="adminLogout()">ÇIKIŞ YAP</button>
+        </aside>
+
+        <main class="main-content">
+            <div class="container" id="gridContainer">
+            </div>
+            <div class="container" id="watchPageView"
+                style="display:none; flex-direction:column; justify-content:flex-start; align-items:center; width: 100%;">
+            </div>
+        </main>
+    </div>
+
+    <!-- Gizli Admin Modal -->
+    <div class="admin-modal" id="adminModal">
+        <div class="admin-box">
+            <button class="close-btn" onclick="closeAdmin()">✕</button>
+            <h2>MODÜL GİRİŞİ</h2>
+            <div class="input-group">
+                <input type="text" id="adminUser" placeholder="Kullanıcı Adı" autocomplete="off">
+            </div>
+            <div class="input-group" style="margin-bottom: 0;">
+                <input type="password" id="adminPass" placeholder="Protokol Şifresi">
+            </div>
+            <div class="error-msg" id="adminError"></div>
+            <button class="login-btn" onclick="tryAdminLogin()">SİSTEME GİR</button>
+        </div>
+    </div>
+
+    <!-- Video Ekle Modal -->
+    <div class="admin-modal" id="addVideoModal">
+        <div class="admin-box">
+            <button class="close-btn" onclick="closeAddVideoModal()">✕</button>
+            <h2>VİDEO EKLE</h2>
+            <div class="input-group">
+                <input type="text" id="newVideoLink" placeholder="Video Linki" autocomplete="off">
+            </div>
+            <div class="input-group" style="margin-bottom: 0;">
+                <input type="text" id="newVideoDesc" placeholder="Video Açıklaması" autocomplete="off">
+            </div>
+            <div class="error-msg" id="addVideoError"></div>
+            <button class="login-btn" onclick="submitNewVideo()">SİSTEME KAYDET</button>
+        </div>
+    </div>
+
+
+    <script>
+        // Admin Giriş Sistemi
+        const adminTrigger = document.getElementById('adminTrigger');
+        const adminModal = document.getElementById('adminModal');
+        const adminError = document.getElementById('adminError');
+        const adminUser = document.getElementById('adminUser');
+        const adminPass = document.getElementById('adminPass');
+
+        function toggleAdmin() {
+            adminModal.classList.add('active');
+            adminUser.value = '';
+            adminPass.value = '';
+            adminError.innerHTML = '';
+            adminError.classList.remove('show');
+            setTimeout(() => adminUser.focus(), 400); // Bekle ve odaklan
+        }
+
+        adminTrigger.addEventListener('dblclick', toggleAdmin);
+
+        function closeAdmin() {
+            adminModal.classList.remove('active');
+        }
+
+        let errorTimeout;
+        function tryAdminLogin() {
+            if (adminUser.value === 'Ata' && adminPass.value === '1881+') {
+                adminError.style.color = '#00ffaa';
+                adminError.innerHTML = 'Giriş Başarılı! Yönlendiriliyor...';
+                adminError.classList.add('show');
+                if (errorTimeout) clearTimeout(errorTimeout);
+
+                setTimeout(() => {
+                    closeAdmin();
+                    adminError.classList.remove('show');
+                    // Admin panellerini görünür yap
+                    document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
+                    adminTrigger.classList.add('admin-active-text'); // Kırmızı yanıp sönmeyi başlat
+                    isAdmin = true;
+                    renderVideos();
+                }, 1500);
+            } else {
+                adminError.style.color = '#ff4500';
+                adminError.innerHTML = 'Geçersiz Kullanıcı veya Şifre!';
+
+                // 0.2 saniyede aydınlanıp (show class ile), 3 saniye sonra sönen kod
+                adminError.classList.add('show');
+
+                if (errorTimeout) clearTimeout(errorTimeout);
+                errorTimeout = setTimeout(() => {
+                    adminError.classList.remove('show'); // 0.2 saniyelik fade out ile kararır ve kaybolur
+                }, 3000);
+            }
+        }
+
+        function adminLogout() {
+            // Admin kilitlerini kapat
+            document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            // Kırmızı uyarıyı normal renge çevir
+            adminTrigger.classList.remove('admin-active-text');
+            isAdmin = false;
+            renderVideos();
+        }
+
+        // Video Ekleme Sistemi
+        const addVideoModal = document.getElementById('addVideoModal');
+        const newVideoLink = document.getElementById('newVideoLink');
+        const newVideoDesc = document.getElementById('newVideoDesc');
+        const addVideoError = document.getElementById('addVideoError');
+
+        function openAddVideoModal() {
+            addVideoModal.classList.add('active');
+            newVideoLink.value = '';
+            newVideoDesc.value = '';
+            addVideoError.innerHTML = '';
+            addVideoError.classList.remove('show');
+            setTimeout(() => newVideoLink.focus(), 400); // Bekle ve odaklan
+        }
+
+        function closeAddVideoModal() {
+            addVideoModal.classList.remove('active');
+        }
+
+        let videoErrorTimeout;
+        function submitNewVideo() {
+            if (newVideoLink.value.trim() === '' || newVideoDesc.value.trim() === '') {
+                addVideoError.style.color = '#ff4500';
+                addVideoError.innerHTML = 'Lütfen link ve açıklama giriniz!';
+                addVideoError.classList.add('show');
+
+                if (videoErrorTimeout) clearTimeout(videoErrorTimeout);
+                videoErrorTimeout = setTimeout(() => {
+                    addVideoError.classList.remove('show');
+                }, 3000);
+            } else {
+                addVideoError.style.color = '#ffb300';
+                addVideoError.innerHTML = 'Sunucuya yükleniyor, lütfen bekleyin...';
+                addVideoError.classList.add('show');
+
+                saveVideoToServer(newVideoLink.value.trim(), newVideoDesc.value.trim()).then(() => {
+                    addVideoError.style.color = '#00ffaa';
+                    addVideoError.innerHTML = 'Video kalıcı olarak eklendi!';
+                    if (videoErrorTimeout) clearTimeout(videoErrorTimeout);
+
+                    setTimeout(() => {
+                        closeAddVideoModal();
+                        addVideoError.classList.remove('show');
+                    }, 1500);
+                }).catch(() => {
+                    addVideoError.style.color = '#ff4500';
+                    addVideoError.innerHTML = 'Bağlantı Hatası!';
+                });
+            }
+        }
+
+        // Veritabanı (JSONBin) Sistemi
+        const BIN_ID = '69d6b83eaaba882197d9dd35';
+        const X_KEY = '$2a$10$UsE2aTy7RHAzQbPVLs9r5O4U14gqRYXSw81kAuKQQncqvXthQSV6m';
+        let videosArray = [];
+        let isAdmin = false;
+        let currentTab = 'newest';
+        let savedScroll = 0;
+        let currentPage = 1;
+        const vidsPerPage = 8;
+
+        // Admin Paneli Tetikleyici (Mobilde ondblclick çalışmadığı için özel çözüm)
+        let lastTap = 0;
+        function handleLogoTap() {
+            const now = Date.now();
+            const delay = now - lastTap;
+            if (delay < 500 && delay > 0) {
+                toggleAdmin();
+            }
+            lastTap = now;
+        }
+
+        function setTab(tab) {
+            closeWatchPage(); // Tab değişirse izleme ekranından çık
+            currentTab = tab;
+            currentPage = 1;
+            renderVideos();
+        }
+
+        async function fetchVideos() {
+            try {
+                let res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+                    headers: { 'X-Master-Key': X_KEY }
+                });
+                let data = await res.json();
+                if (data.record && Array.isArray(data.record.videos)) {
+                    videosArray = data.record.videos;
+                } else if (Array.isArray(data.record)) {
+                    videosArray = data.record;
+                }
+                renderVideos();
+            } catch (e) {
+                console.error("Video verileri çekilemedi", e);
+            }
+        }
+
+        async function saveVideoToServer(link, desc) {
+            let newVid = { link: link, desc: desc, id: Date.now(), liked: false };
+            videosArray.unshift(newVid); // En yeni video en başa
+            renderVideos();
+            await syncVideosToDB();
+        }
+
+        async function toggleLike(id) {
+            let vid = videosArray.find(v => v.id === id);
+            if (vid) {
+                vid.liked = !vid.liked;
+                renderVideos();
+                await syncVideosToDB();
+            }
+        }
+
+        async function deleteVideo(id) {
+            if (confirm("Bu videoyu silmek istediğine emin misin Kral?")) {
+                videosArray = videosArray.filter(v => v.id !== id);
+                renderVideos();
+                await syncVideosToDB();
+            }
+        }
+
+        async function syncVideosToDB() {
+            try {
+                await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-Master-Key': X_KEY },
+                    body: JSON.stringify({ videos: videosArray })
+                });
+            } catch (e) { console.error("Veritabanı senkronizasyon hatası", e); }
+        }
+
+        function openWatchPage(id) {
+            let vid = videosArray.find(v => v.id === id);
+            if (!vid) return;
+
+            const pBar = document.getElementById('paginationBar');
+            if (pBar) pBar.style.display = 'none';
+
+            const ytMatch = vid.link.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/);
+            const ytId = (ytMatch && ytMatch[2].length === 11) ? ytMatch[2] : null;
+            const isDirectVideo = vid.link.match(/\.(mp4|webm|ogg)$/i);
+            const driveMatch = vid.link.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            const driveId = driveMatch ? driveMatch[1] : null;
+
+            let html = '';
+            if (ytId) {
+                html = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" width="100%" height="100%" frameborder="0" style="position: absolute; top:0; left: -30px !important; width: calc(100% + 60px) !important; height: 100%; transform: scale(0.95) !important; border:none; box-sizing: border-box;"></iframe>`;
+            } else if (driveId) {
+                html = `<iframe src="https://drive.google.com/file/d/${driveId}/preview" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" width="100%" height="100%" frameborder="0" style="position: absolute; top:0; left: -30px !important; width: calc(100% + 60px) !important; height: 100%; transform: scale(0.95) !important; border:none; box-sizing: border-box;"></iframe>`;
+            } else if (isDirectVideo) {
+                html = `<video src="${vid.link}" controls autoplay playsinline webkit-playsinline width="100%" height="100%" style="position: absolute; top:0; left: -30px !important; width: calc(100% + 60px) !important; height: 100%; object-fit: contain; transform: scale(0.95) !important; background:#000; border:none; box-sizing: border-box;"></video>`;
+            } else {
+                html = `<iframe src="${vid.link}" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" width="100%" height="100%" frameborder="0" style="position: absolute; top:0; left: -30px !important; width: calc(100% + 60px) !important; height: 100%; transform: scale(0.95) !important; background:#000; border:none; box-sizing: border-box;"></iframe>`;
+            }
+
+            const gridCont = document.getElementById('gridContainer');
+            savedScroll = gridCont.scrollTop; // Skrolu tam saniyesinde kaydet
+            gridCont.style.display = 'none'; // Grid'i gizle
+
+            const watchPage = document.getElementById('watchPageView');
+
+            watchPage.innerHTML = `
+                <div style="width: 100%; max-width: 1000px; display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-bottom: 20px; margin-left: auto; margin-right: auto;">
+                    <div id="watchPageButtonsDiv" style="display:flex; gap: 10px; flex-wrap:wrap;">
+                        <button onclick="closeWatchPage()" style="background: rgba(255,102,0,0.1); color: #fff; border: 1px solid rgba(255,102,0,0.5); padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; display:inline-flex; align-items:center; gap: 8px; transition:0.3s;" onmouseover="this.style.background='rgba(255,102,0,0.3)'" onmouseout="this.style.background='rgba(255,102,0,0.1)'">
+                            <svg style="width:15px; fill:#fff;" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                            GERİ DÖN
+                        </button>
+                        <button onclick="toggleCinemaMode()" id="cinemaBtn" style="background: rgba(0,255,170,0.1); color: #00ffaa; border: 1px solid rgba(0,255,170,0.5); padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; display:inline-flex; align-items:center; transition:0.3s;" onmouseover="this.style.background='rgba(0,255,170,0.3)'" onmouseout="this.style.background='rgba(0,255,170,0.1)'">
+                            🎬 TAM EKRAN
+                        </button>
+                    </div>
+                    <span style="color: rgba(255,102,0,0.8); font-weight:900; letter-spacing:1px; font-size: 0.85rem; text-align: right;">İZLEME MODÜLÜ</span>
+                </div>
+                
+                <div id="videoFrameOuter" style="position: relative; box-sizing: border-box; width: 100%; max-width: 1000px; padding: 0; padding-top: 56.25%; margin: 0 auto; background:#000; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 40px rgba(0,0,0,0.7); transition: all 0.3s ease; overflow: hidden !important;">
+                    ${html}
+                </div>
+                
+                <!-- Unified Description and Profile Box -->
+                <div style="width: 100%; max-width: 1000px; background: rgba(0,0,0,0.5); border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); overflow: hidden !important; margin-top: 10px; box-shadow: 0 15px 45px rgba(0,0,0,0.4); box-sizing: border-box; margin-left: auto; margin-right: auto;">
+                    <!-- Description -->
+                    <div style="padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); box-sizing: border-box;">
+                        <p style="color: #fff; font-size: 0.9rem; line-height: 1.5; margin: 0;">${vid.desc}</p>
+                    </div>
+                    <!-- Profile -->
+                    <div style="display: flex; align-items: flex-start; gap: 15px; padding: 20px; background: rgba(255,102,0,0.05); box-sizing: border-box;">
+                        <div style="position: relative; display: flex; align-items: center; justify-content: center; width: auto; height: 180px;">
+                            <div style="position: absolute; width: 180px; height: 180px; background: conic-gradient(from 0deg, #ff3385, transparent, #ff3385, transparent); animation: rotatePink 3s linear infinite; filter: blur(30px); opacity: 0.8; border-radius: 50%;"></div>
+                            <img src="https://i.hizliresim.com/cqh3hvg.png" style="height: 180px; width: auto; display: block; position: relative; z-index: 2;">
+                        </div>
+                        <span style="color: #ff3385; font-weight: 900; font-size: 0.6rem; margin-top: 15px;">BEN VEYSEL, <br> BENİ AMCIĞIMDAN VE GÖTÜMDEN OSURTA <br> OSURTA SİKEBİLİR MİSİN?</span>
+                    </div>
+                </div>
+            `;
+
+
+            watchPage.style.display = 'flex';
+        }
+
+        function closeWatchPage() {
+            const watchPage = document.getElementById('watchPageView');
+            if (watchPage.style.display === 'none') return; // Zaten kapalıysa işlem yapma
+
+            watchPage.innerHTML = ''; // Sesi ve videoyu keser
+            watchPage.style.display = 'none'; // İzleme sayfasını gizle
+
+            const gridCont = document.getElementById('gridContainer');
+            gridCont.style.display = 'flex'; // Grid'i tekrar göster
+            gridCont.scrollTop = savedScroll; // Kaldığı yere dön
+
+            const pBar = document.getElementById('paginationBar');
+            if (pBar) pBar.style.display = 'flex';
+        }
+
+        function toggleCinemaMode() {
+            const frame = document.getElementById('videoFrameOuter');
+            const btn = document.getElementById('cinemaBtn');
+            const buttonsDiv = document.getElementById('watchPageButtonsDiv');
+
+            if (!frame || !btn) return;
+
+            // Güvenlik: Eğer tarayıcı yerleşik çalıştırabiliyorsa önce onu dene.
+            try {
+                if (!document.fullscreenElement && frame.requestFullscreen) {
+                    frame.requestFullscreen().catch(err => { console.log("Yerleşik Tam Ekran Reddedildi, Sahtesine Geçiliyor..."); });
+                }
+            } catch (e) { }
+
+            if (frame.style.position === 'fixed') {
+                // Kapat - Orijinal Konuma Dön
+                const placeholder = document.getElementById('videoFramePlaceholder');
+                if (placeholder) {
+                    placeholder.parentNode.replaceChild(frame, placeholder);
+                }
+
+                frame.style.position = 'relative';
+                frame.style.width = '100%';
+                frame.style.height = 'auto';
+                frame.style.paddingTop = '56.25%';
+                frame.style.maxWidth = '1000px';
+                frame.style.zIndex = '1';
+
+                // Butonu eski yuvasına tak
+                if (buttonsDiv) buttonsDiv.appendChild(btn);
+                btn.style.position = 'static';
+                btn.innerHTML = '🎬 TAM EKRAN';
+                btn.style.color = '#00ffaa';
+                btn.style.borderColor = 'rgba(0,255,170,0.5)';
+                btn.style.background = 'rgba(0,255,170,0.1)';
+            } else {
+                // DOM Hack: Videoyu mevcut kısıtlı div içinden kopar, en dış body katmanına fırlat
+                if (!document.getElementById('videoFramePlaceholder')) {
+                    const placeholder = document.createElement('div');
+                    placeholder.id = 'videoFramePlaceholder';
+                    frame.parentNode.insertBefore(placeholder, frame);
+                }
+                document.body.appendChild(frame); // Kök hücreye yapıştır
+
+                // Tam Ekrana (SİNEMA MODUNA) Al
+                frame.style.position = 'fixed';
+                frame.style.top = '0';
+                frame.style.left = '0';
+                frame.style.width = '100vw';
+                frame.style.height = '100vh';
+                frame.style.paddingTop = '0';
+                frame.style.maxWidth = 'none';
+                frame.style.zIndex = '999999';
+
+                // Butonu çerçevenin sağına üstüne sabitle ki çıkış yapılabilsin
+                frame.appendChild(btn);
+                btn.style.position = 'absolute';
+                btn.style.top = '25px';
+                btn.style.right = '25px';
+                btn.style.zIndex = '9999999';
+                btn.innerHTML = '✖ EKRANI KÜÇÜLT';
+                btn.style.color = '#ff3366';
+                btn.style.borderColor = 'rgba(255,51,102,0.5)';
+                btn.style.background = 'rgba(255,51,102,0.1)';
+            }
+        }
+
+        function renderVideos() {
+            const container = document.getElementById('gridContainer');
+            container.innerHTML = '';
+
+            let allVids = [];
+            if (currentTab === 'newest') allVids = videosArray;
+            else if (currentTab === 'best') allVids = videosArray.filter(v => v.liked);
+            else if (currentTab === 'all') allVids = videosArray;
+
+            const totalPages = Math.ceil(allVids.length / vidsPerPage) || 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            const startIndex = (currentPage - 1) * vidsPerPage;
+            const vidsToRender = allVids.slice(startIndex, startIndex + vidsPerPage);
+
+            if (allVids.length === 0) {
+                container.innerHTML = '<h2 style="text-align:center; margin-top:20%; color:rgba(255,255,255,0.7);">Bu kategoride henüz video bulunmamaktadır.</h2>';
+                const pBar = document.getElementById('paginationBar');
+                if (pBar) pBar.style.display = 'none';
+                return;
+            }
+
+            const grid = document.createElement('div');
+            grid.className = 'video-grid';
+
+            vidsToRender.forEach(vid => {
+                const card = document.createElement('div');
+                card.style.background = 'rgba(0,0,0,0.5)';
+                card.style.borderRadius = '15px';
+                card.style.overflow = 'hidden';
+                card.style.border = '1px solid rgba(255,255,255,0.1)';
+                card.style.transition = 'transform 0.3s, box-shadow 0.3s';
+
+                card.onmouseover = () => { card.style.transform = 'translateY(-5px)'; card.style.boxShadow = '0 10px 25px rgba(0,0,0,0.6)'; card.style.borderColor = 'rgba(255,102,0,0.4)'; };
+                card.onmouseout = () => { card.style.transform = 'none'; card.style.boxShadow = 'none'; card.style.borderColor = 'rgba(255,255,255,0.1)'; };
+
+                let mediaHtml = '';
+                const ytMatch = vid.link.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/);
+                const ytId = (ytMatch && ytMatch[2].length === 11) ? ytMatch[2] : null;
+
+                const isDirectVideo = vid.link.match(/\.(mp4|webm|ogg)$/i);
+
+                const driveMatch = vid.link.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+                const driveId = driveMatch ? driveMatch[1] : null;
+
+                if (ytId) {
+                    mediaHtml = `<iframe src="https://www.youtube.com/embed/${ytId}" width="100%" height="100%" frameborder="0" style="position: absolute; top:0; left:0; width: 100%; height: 100%; border:none; pointer-events:none; box-sizing: border-box;"></iframe>`;
+                } else if (driveId) {
+                    mediaHtml = `<iframe src="https://drive.google.com/file/d/${driveId}/preview" width="100%" height="100%" frameborder="0" style="position: absolute; top:0; left:0; width: 100%; height: 100%; border:none; pointer-events:none; box-sizing: border-box;"></iframe>`;
+                } else if (isDirectVideo) {
+                    mediaHtml = `<video src="${vid.link}" width="100%" height="100%" style="position: absolute; top:0; left:0; width: 100%; height: 100%; object-fit: cover; background:#000; outline:none; border:none; pointer-events:none; box-sizing: border-box;"></video>`;
+                } else {
+                    mediaHtml = `<iframe src="${vid.link}" width="100%" height="100%" frameborder="0" style="position: absolute; top:0; left:0; width: 100%; height: 100%; background:#000; border:none; pointer-events:none; box-sizing: border-box;"></iframe>`;
+                }
+
+                card.innerHTML = `
+                    <div style="position: relative; width: 100%; padding-top: 56.25%; cursor: pointer; border-bottom: 2px solid rgba(255,102,0,0.5); overflow: hidden; background: #000;" onclick="openWatchPage(${vid.id})">
+                        ${mediaHtml}
+                        <div style="position: absolute; inset:0; background: rgba(0,0,0,0.15); z-index: 5; transition:0.3s;" onmouseover="this.style.background='rgba(0,0,0,0)'" onmouseout="this.style.background='rgba(0,0,0,0.15)'">
+                        </div>
+                    </div>
+                    <div style="padding: 12px 10px;">
+                        <p style="font-size: 0.85rem; font-weight: 600; color: #fff; margin-top: 0; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; display: block;">${vid.desc}</p>
+                        ${isAdmin ? `
+                        <div style="display:flex; justify-content:space-between; margin-top:10px; padding-top:10px; border-top: 1px solid rgba(255,255,255,0.1);">
+                            <button onclick="toggleLike(${vid.id})" style="background:none; border:none; color:${vid.liked ? '#00ffaa' : '#bcbcbc'}; cursor:pointer; font-weight:bold; font-size: 0.8rem; text-shadow: 0 0 5px ${vid.liked ? 'rgba(0,255,170,0.5)' : 'transparent'}; transition: 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='${vid.liked ? '#00ffaa' : '#bcbcbc'}'">${vid.liked ? '♥ BEĞENİLDİ' : '♡ BEĞEN'}</button>
+                            <button onclick="deleteVideo(${vid.id})" style="background:none; border:none; color:#ff4500; cursor:pointer; font-weight:bold; font-size:0.8rem; transition: 0.3s;" onmouseover="this.style.color='#ff1a1a'" onmouseout="this.style.color='#ff4500'">✕ SİL</button>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            container.appendChild(grid);
+
+            // PAGINATION BAR (Fixed to Page Bottom)
+            let pBar = document.getElementById('paginationBar');
+            if (!pBar) {
+                pBar = document.createElement('div');
+                pBar.id = 'paginationBar';
+                document.body.appendChild(pBar);
+            }
+            pBar.style.cssText = 'position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); margin-left: -35px; z-index: 10000; display: flex; gap: 10px; align-items: center;';
+            pBar.innerHTML = `
+                <button id="prevBtn" onclick="changePage(-1)" style="background: rgba(255,102,0,0.2); backdrop-filter:blur(10px); border: 1px solid rgba(255,102,0,0.4); color: #fff; padding: 6px 15px; border-radius: 10px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 15px rgba(0,0,0,0.5);" onmouseover="this.style.background='rgba(255,102,0,0.4)'" onmouseout="this.style.background='rgba(255,102,0,0.2)'">
+                    <svg style="width:18px; fill:#fff;" viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                </button>
+                <div style="background: rgba(255,255,255,0.08); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); padding: 6px 20px; border-radius: 10px; color: #fff; font-weight: 900; font-size: 0.95rem; min-width: 80px; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.4);">
+                    ${currentPage} / ${totalPages}
+                </div>
+                <button id="nextBtn" onclick="changePage(1)" style="background: rgba(255,102,0,0.2); backdrop-filter:blur(10px); border: 1px solid rgba(255,102,0,0.4); color: #fff; padding: 6px 15px; border-radius: 10px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 15px rgba(0,0,0,0.5);" onmouseover="this.style.background='rgba(255,102,0,0.4)'" onmouseout="this.style.background='rgba(255,102,0,0.2)'">
+                    <svg style="width:18px; fill:#fff;" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                </button>
+            `;
+            pBar.style.display = 'flex';
+        }
+
+        function changePage(delta) {
+            let allVids = [];
+            if (currentTab === 'newest') allVids = videosArray;
+            else if (currentTab === 'best') allVids = videosArray.filter(v => v.liked);
+            else if (currentTab === 'all') allVids = videosArray;
+
+            const totalPages = Math.ceil(allVids.length / vidsPerPage) || 1;
+            const nextP = currentPage + delta;
+
+            if (nextP < 1 || nextP > totalPages) {
+                const btnId = delta === -1 ? 'prevBtn' : 'nextBtn';
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.classList.remove('flash-red');
+                    void btn.offsetWidth;
+                    btn.classList.add('flash-red');
+                    setTimeout(() => btn.classList.remove('flash-red'), 800);
+                }
+                return;
+            }
+            currentPage = nextP;
+            renderVideos();
+            document.getElementById('gridContainer').scrollTop = 0;
+        }
+
+        // Sayfa açıldığında tetikle
+        window.addEventListener('DOMContentLoaded', fetchVideos);
+
+        // Koyu Mod Kontrolü
+        let darkMode = false;
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+
+            if (darkMode) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('darkModeBtn').innerHTML = 'AÇIK MOD';
+            } else {
+                document.body.classList.remove('dark-mode');
+                document.getElementById('darkModeBtn').innerHTML = 'KOYU MOD';
+            }
+        }
+    </script>
+</body>
+
+</html>
